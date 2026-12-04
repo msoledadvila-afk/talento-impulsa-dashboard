@@ -404,6 +404,29 @@
         .mkt-estado.programada{background:#FEF3C7;color:#92400E}
         .mkt-estado.publicada{background:#DCFCE7;color:#166534}
         .mkt-estado.pendiente{background:#F1F5F9;color:#475569}
+        /* ---- Métricas ---- */
+        .met-sub{font-size:var(--text-sm);color:var(--text-dim);margin-top:4px}
+        .met-funnel{display:flex;flex-wrap:wrap;align-items:stretch;gap:var(--space-2)}
+        .met-step{flex:1 1 130px;background:var(--bg);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:var(--space-3);display:flex;flex-direction:column;gap:2px}
+        .met-step .v{font-family:var(--font-display);font-size:var(--text-2xl);font-weight:800;line-height:1.1}
+        .met-step .l{font-size:var(--text-xs);color:var(--text-dim);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+        .met-conv{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:var(--text-xs);color:var(--text-dim);min-width:56px}
+        .met-conv b{font-size:var(--text-sm);color:var(--brand-primary)}
+        .met-nodata{color:var(--text-muted);font-weight:500;font-size:var(--text-sm)}
+        .met-group-title{font-family:var(--font-display);font-size:var(--text-sm);font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin:var(--space-2) 0 var(--space-1)}
+        .met-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--space-3)}
+        .met-card{background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:var(--space-4);display:flex;flex-direction:column;gap:4px}
+        .met-card .l{font-size:var(--text-xs);font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-dim)}
+        .met-card .v{font-family:var(--font-display);font-size:var(--text-xl);font-weight:800;line-height:1.1}
+        .met-card .d{font-size:var(--text-xs);color:var(--text-dim)}
+        .met-card svg{width:100%;height:42px;margin-top:4px}
+        .met-period{background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:var(--space-4);display:flex;justify-content:space-between;gap:var(--space-3);align-items:flex-start}
+        .met-period + .met-period{margin-top:var(--space-2)}
+        .met-period .t{font-weight:700}
+        .met-period .n{font-size:var(--text-sm);color:var(--text-dim);margin-top:4px;white-space:pre-wrap}
+        .met-period .n b{color:var(--text)}
+        @media(max-width:600px){.met-funnel{flex-direction:column}.met-step{flex:none}.met-conv{flex-direction:row;gap:6px;min-width:0;padding:2px 0}.met-conv span{transform:rotate(90deg)}.met-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.met-card{padding:var(--space-3)}.met-card .v{font-size:var(--text-lg)}}
+        .met-form-sec{grid-column:1/-1;font-family:var(--font-display);font-size:var(--text-xs);font-weight:700;color:var(--brand-primary);text-transform:uppercase;letter-spacing:.08em;margin-top:var(--space-2);border-top:1px solid var(--border-light);padding-top:var(--space-3)}
         .mkt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--space-4)}
         .mkt-tipo-badge{font-size:var(--text-xs);font-weight:600;padding:2px 8px;border-radius:var(--radius-pill);background:var(--brand-primary-glow);color:var(--brand-primary)}
 
@@ -1215,7 +1238,7 @@
                     <select id="mkt-estado" class="form-control">
                         <option value="pendiente">Pendiente</option>
                         <option value="disenada">Pieza diseñada</option>
-                        <option value="programada">Programada en Meta/Metricool</option>
+                        <option value="programada">Programada (Meta · Metricool · Typefully)</option>
                         <option value="publicada">Publicada</option>
                     </select>
                 </div>
@@ -1228,6 +1251,38 @@
                 <div class="form-group" style="grid-column:1/-1"><label>Link diseño (Canva/Figma)</label><input type="url" id="mkt-url" class="form-control" placeholder="https://canva.com/..."></div>
                 <div class="form-footer" style="grid-column:1/-1">
                     <button type="submit" class="btn-primary" id="btn-mkt-submit"><i data-lucide="save" size="16"></i> Guardar pieza</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL MÉTRICAS (importar snapshot / cargar a mano / editar) -->
+<div id="modal-metricas" class="modal-overlay">
+    <div class="modal-box" style="width:min(760px,95vw)">
+        <div class="modal-header">
+            <span class="modal-title" id="met-modal-title">Importar snapshot</span>
+            <button class="btn-icon" id="btn-close-met"><i data-lucide="x" size="20"></i></button>
+        </div>
+        <div class="modal-body">
+            <div id="met-step1">
+                <p style="font-size:var(--text-sm);color:var(--text-dim);margin-bottom:var(--space-3)">Subí el archivo <b>metricas_AAAA-MM-DD.md</b> que arma la Central o pegá su contenido. Antes de guardar revisás los números.</p>
+                <div class="form-group"><label>Archivo .md</label><input type="file" id="met-file" accept=".md,.txt,text/markdown,text/plain" class="form-control"></div>
+                <div class="form-group"><label>…o pegá el texto</label><textarea id="met-text" class="form-control" rows="8" placeholder="# Métricas 18/11–29/11/2026 · Central"></textarea></div>
+                <div class="form-footer"><button type="button" class="btn-primary" id="btn-met-parse"><i data-lucide="scan-text" size="16"></i> Leer snapshot</button></div>
+            </div>
+            <form id="form-metricas" class="form-grid form-grid-2" style="display:none">
+                <input type="hidden" id="met-edit-id">
+                <div id="met-warns" style="grid-column:1/-1"></div>
+                <div class="form-group"><label>Desde</label><input type="date" id="met-desde" class="form-control" required></div>
+                <div class="form-group"><label>Hasta</label><input type="date" id="met-hasta" class="form-control" required></div>
+                <div id="met-fields" style="display:contents"></div>
+                <div class="met-form-sec">Lectura</div>
+                <div class="form-group" style="grid-column:1/-1"><label>Nota</label><textarea id="met-nota" class="form-control" rows="2" placeholder="Qué pasó en el período"></textarea></div>
+                <div class="form-group" style="grid-column:1/-1"><label>Decisión tomada</label><textarea id="met-decision" class="form-control" rows="2" placeholder="Qué se decidió a partir de estos números"></textarea></div>
+                <div class="form-footer" style="grid-column:1/-1;display:flex;gap:var(--space-2);justify-content:flex-end">
+                    <button type="button" class="btn-secondary" id="btn-met-back">Volver</button>
+                    <button type="submit" class="btn-primary" id="btn-met-save"><i data-lucide="save" size="16"></i> Guardar período</button>
                 </div>
             </form>
         </div>
@@ -1620,6 +1675,7 @@
             <div class="nav-section-label">Comercial & Ideas</div>
             <div class="nav-item" data-view="view-potenciales"><i data-lucide="user-search" size="16"></i> Potenciales</div>
             <div class="nav-item" data-view="view-marketing"><i data-lucide="megaphone" size="16"></i> Marketing</div>
+            <div class="nav-item" data-view="view-metricas"><i data-lucide="trending-up" size="16"></i> Métricas</div>
             <div class="nav-item" data-view="view-reuniones"><i data-lucide="calendar" size="16"></i> Reuniones</div>
             <div class="nav-item" data-view="view-brainstorming"><i data-lucide="lightbulb" size="16"></i> Ideas</div>
             <div class="nav-item" data-view="view-accesos"><i data-lucide="link-2" size="16"></i> Accesos Rápidos</div>
@@ -2117,7 +2173,7 @@
                     <option value="">Todos los estados</option>
                     <option value="pendiente">Pendiente</option>
                     <option value="disenada">Pieza diseñada</option>
-                    <option value="programada">Programada en Meta/Metricool</option>
+                    <option value="programada">Programada (Meta · Metricool · Typefully)</option>
                     <option value="publicada">Publicada</option>
                 </select>
                 <select id="flt-mkt-tipo">
@@ -2134,6 +2190,23 @@
             </div>
             <div id="marketing-list">
                 <div class="empty-state"><i data-lucide="megaphone" size="32"></i>Sin piezas aún.</div>
+            </div>
+        </section>
+
+        <!-- MÉTRICAS (fase 1: snapshots por período, sin APIs) -->
+        <section id="view-metricas" class="view">
+            <div class="view-header">
+                <div>
+                    <div class="view-title">Métricas</div>
+                    <p class="met-sub">Evolución del embudo por período, con los datos medidos que arma la Central</p>
+                </div>
+                <div style="display:flex;gap:var(--space-2);flex-wrap:wrap">
+                    <button class="btn-secondary" id="btn-met-manual"><i data-lucide="plus" size="16"></i> Cargar a mano</button>
+                    <button class="btn-primary" id="btn-met-import"><i data-lucide="upload" size="16"></i> Importar snapshot</button>
+                </div>
+            </div>
+            <div id="met-content">
+                <div class="empty-state"><i data-lucide="trending-up" size="32"></i>Sin períodos cargados. Usá «Importar snapshot» con el archivo metricas_AAAA-MM-DD.md de la Central.</div>
             </div>
         </section>
 
@@ -2191,7 +2264,7 @@ const APP_ID="talento-impulsa-default";
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
 let firebaseUser=null,localUser=null,unsubscribers=[];
-let allProjects=[],allClients=[],allLinks=[],allBitacoras=[],allActivos=[],allPotenciales=[],allReuniones=[],allIdeas=[],allMarketing=[],allAccesos=[],allNotas=[],allGastos=[],allSuscripciones=[];
+let allMetricas=[],allProjects=[],allClients=[],allLinks=[],allBitacoras=[],allActivos=[],allPotenciales=[],allReuniones=[],allIdeas=[],allMarketing=[],allAccesos=[],allNotas=[],allGastos=[],allSuscripciones=[];
 const col=n=>db.collection(["artifacts",APP_ID,"public","data",n].join("/"));
 
 function getTodayStr(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
@@ -2210,7 +2283,7 @@ function stDot(s){return{"in-progress":"","in_progress":"",done:"done",pending:"
 
 function showToast(msg,type="ok"){const t=document.getElementById("toast-notification");t.textContent=msg;t.style.background=type==="ok"?"#DCFCE7":"#FEE2E2";t.style.color=type==="ok"?"#166534":"#B91C1C";t.style.borderColor=type==="ok"?"#BADBCC":"#F5C2C7";t.style.transform="translateY(0)";t.style.opacity="1";setTimeout(()=>{t.style.transform="translateY(100px)";t.style.opacity="0"},3000)}
 
-function switchView(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));document.querySelectorAll(".nav-item").forEach(i=>i.classList.remove("active"));document.getElementById(id)?.classList.add("active");document.querySelector(`[data-view="${id}"]`)?.classList.add("active");if(id==="view-bitacora"){renderHorasDia();renderBitacoraFull()}if(id==="view-pendientes"){refreshPendFilters();renderPendientes()}if(id==="view-clasificacion")renderClasificacion();if(window.innerWidth<=1024)closeSidebar()}
+function switchView(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));document.querySelectorAll(".nav-item").forEach(i=>i.classList.remove("active"));document.getElementById(id)?.classList.add("active");document.querySelector(`[data-view="${id}"]`)?.classList.add("active");if(id==="view-bitacora"){renderHorasDia();renderBitacoraFull()}if(id==="view-pendientes"){refreshPendFilters();renderPendientes()}if(id==="view-clasificacion")renderClasificacion();if(id==="view-metricas")renderMetricas();if(window.innerWidth<=1024)closeSidebar()}
 window.switchView=switchView;
 const toggleSidebar=()=>{document.getElementById("sidebar").classList.toggle("open");document.getElementById("sidebar-overlay").classList.toggle("active")};
 const closeSidebar=()=>{document.getElementById("sidebar").classList.remove("open");document.getElementById("sidebar-overlay").classList.remove("active")};
@@ -2366,6 +2439,7 @@ function startRealtimeListeners(){
     unsubscribers.push(listen("gastos",arr=>{allGastos=arr},()=>{renderGastos();renderSuscripciones();}));
     unsubscribers.push(listen("suscripciones",arr=>{allSuscripciones=arr},renderSuscripciones));
     unsubscribers.push(listen("marketing",arr=>{allMarketing=arr},renderMarketing));
+    unsubscribers.push(listen("metricas",arr=>{allMetricas=arr},renderMetricas));
     unsubscribers.push(listen("enlaces_internos",arr=>{allAccesos=arr},renderAccesos));
 }
 
@@ -2680,6 +2754,8 @@ document.addEventListener("click",async e=>{
     }
     if(ac==="edit-mkt"){const m=allMarketing.find(x=>x.id===id);if(!m)return;document.getElementById("mkt-edit-id").value=m.id;document.getElementById("mkt-modal-title").textContent="Editar Pieza";document.getElementById("mkt-nombre").value=m.nombre||m.title||"";document.getElementById("mkt-tipo").value=m.tipo||m.type||"feed";let est=m.estado||"pendiente";if(!m.estado){if(m.published===true)est="publicada";else if(m.designed===true)est="disenada";}document.getElementById("mkt-estado").value=est;document.getElementById("mkt-fecha").value=m.fecha||m.date||"";document.getElementById("mkt-copy").value=m.copy||m.detail||"";document.getElementById("mkt-url").value=m.url||"";document.getElementById("mkt-hora").value=m.hora||"";document.getElementById("mkt-canal").value=m.canal||"";document.getElementById("modal-mkt").classList.add("open");}
     if(ac==="delete-mkt"&&confirm("¿Eliminar esta pieza?")){await deleteItem("marketing",id);showToast("Pieza eliminada")}
+    if(ac==="edit-met"){const m=allMetricas.find(x=>x.id===id);if(m)metOpenForm(m,[])}
+    if(ac==="delete-met"&&confirm("¿Eliminar este período de métricas?")){try{await deleteItem("metricas",id);showToast("Período eliminado")}catch(err){showToast("No se pudo eliminar: "+err.message,"err")}}
     if(ac==="edit-acceso"){const a=allAccesos.find(x=>x.id===id);if(!a)return;document.getElementById("acceso-edit-id").value=a.id;document.getElementById("acceso-modal-title").textContent="Editar Enlace";document.getElementById("acc-titulo").value=a.title||a.titulo||"";document.getElementById("acc-tipo").value=a.type||a.tipo||"web";document.getElementById("acc-url").value=a.url||"";document.getElementById("acc-desc").value=a.desc||"";document.getElementById("modal-acceso").classList.add("open");}
     if(ac==="delete-acceso"&&confirm("¿Eliminar este enlace?")){await deleteItem("enlaces_internos",id);showToast("Enlace eliminado")}
     if(ac==="delete-gasto"&&confirm("¿Eliminar este gasto?")){await deleteItem("gastos",id);showToast("Gasto eliminado")}
@@ -3403,7 +3479,7 @@ function renderMarketing(){
     const isArchivo=vista==="archivo";
     document.querySelector(".cs-weekbar").style.display=isArchivo?"none":"";
     const tipoLabel={feed:"Feed / Carrusel",story:"Historia",reel:"Reel",Reel:"Reel",linkedin:"LinkedIn",email:"Email",whatsapp:"WhatsApp",otro:"Otro"};
-    const estadoLabel={pendiente:"Pendiente",disenada:"Pieza diseñada",programada:"Programada en Meta/Metricool",publicada:"Publicada"};
+    const estadoLabel={pendiente:"Pendiente",disenada:"Pieza diseñada",programada:"Programada (Meta · Metricool · Typefully)",publicada:"Publicada"};
     let items=allMarketing.filter(m=>isArchivo?!m.semana:m.semana===csWeek);
     const weekAll=items.slice();
     if(fltEstado)items=items.filter(m=>mktEstado(m)===fltEstado);
@@ -3422,7 +3498,7 @@ function renderMarketing(){
             (mcopy?`<button class="btn-icon" data-action="copy-text" data-copy="${encodeURIComponent(mcopy)}" title="Copiar texto"><i data-lucide="copy" size="14"></i></button>`:"")+
             `<button class="btn-icon" data-action="edit-mkt" data-id="${m.id}" style="color:var(--brand-primary)" title="Editar"><i data-lucide="pencil" size="14"></i></button>`+
             `<button class="btn-icon" data-action="delete-mkt" data-id="${m.id}" style="color:var(--text-muted)" title="Eliminar"><i data-lucide="trash-2" size="14"></i></button>`;
-        const meta=[m.hora?`<span class="cs-hora">${esc(m.hora)}</span>`:"",m.canal?`<span>${esc(m.canal)}</span>`:"",`<span class="mkt-tipo-badge">${esc(tipoLabel[mtipo]||mtipo)}</span>`,`<span class="mkt-estado ${est}">${estadoLabel[est]||est}</span>`,m.archivo?`<span class="cs-file">${esc(m.archivo)}</span>`:"",m.publicacion?`<span>· ${esc(m.publicacion)}</span>`:"",isArchivo&&(m.fecha||m.date)?`<span>${esc(m.fecha||m.date)}</span>`:""].join("");
+        const meta=[m.hora?`<span class="cs-hora">${esc(m.hora)}</span>`:"",m.canal?`<span>${esc(m.canal)}</span>`:"",`<span class="mkt-tipo-badge">${esc(tipoLabel[mtipo]||mtipo)}</span>`,`<span class="mkt-estado ${est}">${est==="programada"&&mtipo==="linkedin"?"Programada en Typefully":(estadoLabel[est]||est)}</span>`,m.archivo?`<span class="cs-file">${esc(m.archivo)}</span>`:"",m.publicacion?`<span>· ${esc(m.publicacion)}</span>`:"",isArchivo&&(m.fecha||m.date)?`<span>${esc(m.fecha||m.date)}</span>`:""].join("");
         const pubToggle=isArchivo?"":`<label class="cs-pub"><input type="checkbox" data-mkt-pub="${m.id}" ${done?"checked":""}> Publicada</label>`;
         return `<div class="mkt-card${done&&!isArchivo?" done":""}"><div class="mkt-card-header"><div><div class="mkt-card-title">${esc(m.nombre||m.title||"Sin título")}</div><div class="cs-meta">${meta}</div></div><div style="display:flex;gap:4px;align-items:center;flex-shrink:0">${btns}</div></div>${mcopy?`<div class="mkt-copy">${esc(mcopy)}</div>`:""}${m.notas?`<details class="cs-notas"><summary>Indicaciones de 02</summary><div>${esc(m.notas)}</div></details>`:""}${pubToggle?`<div style="margin-top:var(--space-2)">${pubToggle}</div>`:""}</div>`
     }
@@ -3455,6 +3531,203 @@ document.getElementById("btn-clear-mkt-filters")?.addEventListener("click",()=>{
 document.getElementById("cs-prev")?.addEventListener("click",()=>{csWeek=addDaysDs(csWeek,-7);renderMarketing()});
 document.getElementById("cs-next")?.addEventListener("click",()=>{csWeek=addDaysDs(csWeek,7);renderMarketing()});
 document.getElementById("cs-hoy")?.addEventListener("click",()=>{csWeek=weekStartOf(getTodayStr());renderMarketing()});
+
+// ── MÉTRICAS · fase 1 (snapshots metricas_AAAA-MM-DD.md de la Central) ──
+// Sin APIs ni tokens: GitHub Pages es público. Los números son datos medidos; null = sin dato (no 0).
+const MET_FIELDS=[
+    {p:"meta.alcance",g:"Meta",l:"Alcance"},
+    {p:"meta.clics",g:"Meta",l:"Clics"},
+    {p:"meta.ctr",g:"Meta",l:"CTR",u:"%"},
+    {p:"meta.costo",g:"Meta",l:"Costo",u:"$"},
+    {p:"meta.vistasLanding",g:"Meta",l:"Vistas de landing"},
+    {p:"searchConsole.ti.impresiones",g:"Search Console",l:"Sitio TI · impresiones"},
+    {p:"searchConsole.ti.clics",g:"Search Console",l:"Sitio TI · clics"},
+    {p:"searchConsole.sv.impresiones",g:"Search Console",l:"Sitio SV · impresiones"},
+    {p:"searchConsole.sv.clics",g:"Search Console",l:"Sitio SV · clics"},
+    {p:"redes.ig.seguidores",g:"Redes",l:"Instagram · seguidores"},
+    {p:"redes.ig.alcance",g:"Redes",l:"Instagram · alcance"},
+    {p:"redes.linkedin.seguidores",g:"Redes",l:"LinkedIn · seguidores"},
+    {p:"redes.linkedin.impresiones",g:"Redes",l:"LinkedIn · impresiones"},
+    {p:"embudo.diagnosticosIniciados",g:"Embudo",l:"Diagnósticos iniciados"},
+    {p:"embudo.diagnosticosCompletados",g:"Embudo",l:"Diagnósticos completados"},
+    {p:"embudo.sesiones",g:"Embudo",l:"Sesiones"},
+    {p:"embudo.ventas",g:"Embudo",l:"Ventas"}
+];
+const MET_FUNNEL=[["Alcance","meta.alcance"],["Vistas de landing","meta.vistasLanding"],["Diagnósticos completados","embudo.diagnosticosCompletados"],["Sesiones","embudo.sesiones"],["Ventas","embudo.ventas"]];
+const MET_SEC={"meta":"meta","search console":"searchConsole","searchconsole":"searchConsole","redes":"redes","embudo":"embudo"};
+const metFid=p=>"met-f-"+p.replace(/\./g,"-");
+const metGet=(o,p)=>{const v=p.split(".").reduce((a,k)=>a==null?a:a[k],o);return typeof v==="number"&&isFinite(v)?v:null};
+function metSet(o,p,v){const ks=p.split(".");let a=o;ks.slice(0,-1).forEach(k=>{if(!a[k]||typeof a[k]!=="object")a[k]={};a=a[k]});a[ks[ks.length-1]]=v}
+const metNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();
+// "1.033" → 1033 · "0,98" → 0.98 · "$ 45.000" → 45000 · vacío / "—" / "s/d" → null
+function metNum(raw){
+    let t=String(raw==null?"":raw).trim().replace(/[$%\s]/g,"");
+    if(!t||/^(-|—|–|s\/d|sd|sindato|n\/a|na)$/i.test(t))return {v:null};
+    if(t.includes(","))t=t.replace(/\./g,"").replace(",",".");
+    else if(/^-?\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");
+    const n=Number(t);return isFinite(n)?{v:n}:{v:null,err:true};
+}
+function metFecha(raw){
+    const t=String(raw||"").trim();let m=t.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return t;
+    m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+    if(m){const y=m[3].length===2?"20"+m[3]:m[3];return `${y}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`}
+    return "";
+}
+function parseMetricas(md){
+    const src=String(md||"").replace(/\r/g,"");const warns=[];
+    const doc={fuente:"Central",desde:"",hasta:"",nota:"",decision:""};
+    const known=new Map(MET_FIELDS.map(f=>[f.p.toLowerCase(),f]));
+    let sec=null,texto=null,leidos=0;const buf={nota:[],decision:[]};
+    src.split("\n").forEach((line,i)=>{
+        const h=line.match(/^##\s+(.+?)\s*$/);
+        if(h){const k=metNorm(h[1]);texto=null;sec=null;
+            if(k.startsWith("nota"))texto="nota";else if(k.startsWith("decision"))texto="decision";
+            else if(MET_SEC[k])sec=MET_SEC[k];else warns.push(`Sección «${h[1]}» desconocida: la salteo.`);return}
+        if(/^#\s/.test(line))return;
+        if(texto){buf[texto].push(line);return}
+        const kv=line.match(/^\s*[-*]?\s*([A-Za-z][\w.]*)\s*:\s*(.*)$/);if(!kv)return;
+        const key=kv[1],val=kv[2].trim();
+        if(!sec){const k=key.toLowerCase();
+            if(k==="desde"||k==="hasta"){const f=metFecha(val);if(f)doc[k]=f;else warns.push(`No entendí la fecha «${val}» de ${k}.`)}
+            else if(k==="fuente"){if(val)doc.fuente=val}
+            return}
+        const f=known.get((sec+"."+key).toLowerCase());
+        if(!f){warns.push(`«${key}» no es una métrica de ${sec} (línea ${i+1}); la salteo.`);return}
+        const n=metNum(val);if(n.err)warns.push(`«${key}: ${val}» no es un número; queda sin dato.`);
+        metSet(doc,f.p,n.v);if(n.v!=null)leidos++;
+    });
+    if(!doc.desde||!doc.hasta){
+        const t=src.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s*[–\-]\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+        if(t){const y=t[6].length===2?"20"+t[6]:t[6];
+            doc.hasta=doc.hasta||`${y}-${t[5].padStart(2,"0")}-${t[4].padStart(2,"0")}`;
+            const yd=t[3]?(t[3].length===2?"20"+t[3]:t[3]):(Number(t[2])>Number(t[5])?String(Number(y)-1):y);
+            doc.desde=doc.desde||`${yd}-${t[2].padStart(2,"0")}-${t[1].padStart(2,"0")}`}
+    }
+    if(!doc.desde||!doc.hasta)warns.unshift("No encontré «desde:» y «hasta:». Completalos antes de guardar.");
+    doc.nota=buf.nota.join("\n").trim();doc.decision=buf.decision.join("\n").trim();
+    if(!leidos)warns.unshift("No leí ningún número. ¿Es el archivo metricas_AAAA-MM-DD.md de la Central?");
+    MET_FIELDS.forEach(f=>{if(metGet(doc,f.p)==null)metSet(doc,f.p,null)});
+    return {doc,warns};
+}
+const metFmt=new Intl.NumberFormat("es-AR",{maximumFractionDigits:2});
+function metVal(v,f){if(v==null)return '<span class="met-nodata">sin dato</span>';const n=metFmt.format(v);return f&&f.u==="$"?"$ "+n:f&&f.u==="%"?n+" %":n}
+const metPer=m=>{const d=x=>{const p=String(x||"").split("-");return p.length===3?`${p[2]}/${p[1]}`:x};return `${d(m.desde)}–${d(m.hasta)}/${String(m.hasta||"").slice(0,4)}`};
+function metSpark(vals){
+    const pts=vals.map((v,i)=>v==null?null:[i,v]).filter(Boolean);
+    if(!pts.length)return "";
+    const W=200,H=42,P=4,n=Math.max(vals.length-1,1);
+    const ys=pts.map(p=>p[1]),mn=Math.min(...ys),mx=Math.max(...ys),rg=mx-mn||1;
+    const xy=([i,v])=>[P+(W-2*P)*(vals.length===1?0.5:i/n),H-P-(H-2*P)*(mx===mn?0.5:(v-mn)/rg)];
+    let d="",prev=null;
+    vals.forEach((v,i)=>{if(v==null){prev=null;return}const [x,y]=xy([i,v]);d+=(prev==null?"M":"L")+x.toFixed(1)+" "+y.toFixed(1)+" ";prev=i});
+    const dots=pts.map(p=>{const [x,y]=xy(p);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="var(--brand-primary)"/>`}).join("");
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Evolución por período"><path d="${d}" fill="none" stroke="var(--brand-primary)" stroke-width="2" vector-effect="non-scaling-stroke"/>${dots}</svg>`;
+}
+function renderMetricas(){
+    const el=document.getElementById("met-content");if(!el)return;
+    const per=allMetricas.slice().sort((a,b)=>String(a.hasta||"").localeCompare(String(b.hasta||"")));
+    if(!per.length){el.innerHTML='<div class="empty-state"><i data-lucide="trending-up" size="32"></i>Sin períodos cargados. Usá «Importar snapshot» con el archivo metricas_AAAA-MM-DD.md de la Central.</div>';lucide.createIcons();return}
+    const last=per[per.length-1],prev=per.length>1?per[per.length-2]:null;
+    // 1 · embudo del último período
+    let fun="";
+    MET_FUNNEL.forEach(([l,p],i)=>{
+        const v=metGet(last,p);
+        if(i>0){const a=metGet(last,MET_FUNNEL[i-1][1]);
+            const c=(a!=null&&v!=null&&a>0)?metFmt.format(Math.round(v/a*10000)/100)+" %":"—";
+            fun+=`<div class="met-conv"><b>${c}</b><span>→</span></div>`}
+        fun+=`<div class="met-step"><span class="l">${esc(l)}</span><span class="v">${v==null?'<span class="met-nodata">sin dato</span>':metFmt.format(v)}</span></div>`;
+    });
+    // 2 · tarjetas por métrica con variación y línea
+    let cards="",grp="";
+    MET_FIELDS.forEach(f=>{
+        if(f.g!==grp){if(grp)cards+="</div>";grp=f.g;cards+=`<div class="met-group-title">${esc(grp)}</div><div class="met-grid">`}
+        const v=metGet(last,f.p),pv=prev?metGet(prev,f.p):null;
+        let d;
+        if(!prev)d="Primer período cargado";
+        else if(v==null||pv==null)d="Sin comparación (falta un dato)";
+        else{const df=v-pv;const pct=pv!==0?` (${df>0?"+":""}${metFmt.format(Math.round(df/pv*1000)/10)} %)`:"";
+            d=(df===0?"Igual que":(df>0?"▲ +":"▼ −")+metFmt.format(Math.abs(df))+pct+" vs")+" el período anterior"}
+        cards+=`<div class="met-card"><span class="l">${esc(f.l)}</span><span class="v">${metVal(v,f)}</span><span class="d">${esc(d)}</span>${metSpark(per.map(m=>metGet(m,f.p)))}</div>`;
+    });
+    cards+="</div>";
+    // 3 · períodos con nota y decisión (más reciente primero)
+    const lista=per.slice().reverse().map(m=>`<div class="met-period"><div><div class="t">${esc(metPer(m))} · ${esc(m.fuente||"Central")}</div>${m.nota?`<div class="n"><b>Nota:</b> ${esc(m.nota)}</div>`:""}${m.decision?`<div class="n"><b>Decisión:</b> ${esc(m.decision)}</div>`:""}${!m.nota&&!m.decision?'<div class="n">Sin nota ni decisión.</div>':""}</div><div style="display:flex;gap:4px;flex-shrink:0"><button class="btn-icon" data-action="edit-met" data-id="${esc(m.id)}" style="color:var(--brand-primary)" title="Editar"><i data-lucide="pencil" size="14"></i></button><button class="btn-icon" data-action="delete-met" data-id="${esc(m.id)}" style="color:var(--text-muted)" title="Eliminar"><i data-lucide="trash-2" size="14"></i></button></div></div>`).join("");
+    el.innerHTML=`<div class="card"><div class="card-title">Embudo · ${esc(metPer(last))}</div><div class="met-funnel">${fun}</div></div>
+        <div>${cards}</div>
+        <div><div class="met-group-title">Períodos</div>${lista}</div>`;
+    lucide.createIcons();
+}
+function metBuildFields(){
+    const box=document.getElementById("met-fields");if(box.childElementCount)return;
+    let grp="";
+    MET_FIELDS.forEach(f=>{
+        if(f.g!==grp){grp=f.g;const h=document.createElement("div");h.className="met-form-sec";h.textContent=grp;box.appendChild(h)}
+        const g=document.createElement("div");g.className="form-group";
+        const lb=document.createElement("label");lb.htmlFor=metFid(f.p);lb.textContent=f.l+(f.u==="%"?" (%)":f.u==="$"?" ($)":"");
+        const inp=document.createElement("input");inp.type="number";inp.step="any";inp.min="0";inp.id=metFid(f.p);inp.className="form-control";inp.placeholder="sin dato";
+        g.appendChild(lb);g.appendChild(inp);box.appendChild(g);
+    });
+}
+function metOpenForm(doc,warns,imported){
+    metBuildFields();
+    const m=doc||{};
+    document.getElementById("met-modal-title").textContent=m.id?"Editar período":(imported?"Revisar snapshot":"Cargar período a mano");
+    document.getElementById("met-edit-id").value=m.id||"";
+    document.getElementById("met-desde").value=m.desde||"";
+    document.getElementById("met-hasta").value=m.hasta||"";
+    document.getElementById("met-nota").value=m.nota||"";
+    document.getElementById("met-decision").value=m.decision||"";
+    MET_FIELDS.forEach(f=>{const v=metGet(m,f.p);document.getElementById(metFid(f.p)).value=v==null?"":v});
+    const w=(warns||[]).slice();
+    if(!m.id&&m.desde&&m.hasta&&allMetricas.some(x=>x.id===`${m.desde}_${m.hasta}`))w.push("Ya hay un período cargado con esas fechas: al guardar se reemplaza.");
+    document.getElementById("met-warns").innerHTML=w.map(x=>`<div class="imp-warn">${esc(x)}</div>`).join("");
+    document.getElementById("met-step1").style.display="none";
+    document.getElementById("form-metricas").style.display="";
+    document.getElementById("btn-met-back").style.display=imported?"":"none";
+    document.getElementById("modal-metricas").classList.add("open");
+    lucide.createIcons();
+}
+function metOpenImport(){
+    document.getElementById("met-modal-title").textContent="Importar snapshot";
+    document.getElementById("met-step1").style.display="";
+    document.getElementById("form-metricas").style.display="none";
+    document.getElementById("met-text").value="";document.getElementById("met-file").value="";
+    document.getElementById("modal-metricas").classList.add("open");
+}
+document.getElementById("btn-met-import")?.addEventListener("click",metOpenImport);
+document.getElementById("btn-met-manual")?.addEventListener("click",()=>metOpenForm({},[]));
+document.getElementById("btn-close-met")?.addEventListener("click",()=>document.getElementById("modal-metricas").classList.remove("open"));
+document.getElementById("btn-met-back")?.addEventListener("click",()=>{document.getElementById("met-step1").style.display="";document.getElementById("form-metricas").style.display="none";document.getElementById("met-modal-title").textContent="Importar snapshot"});
+document.getElementById("met-file")?.addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;try{document.getElementById("met-text").value=await f.text()}catch(err){showToast("No se pudo leer el archivo","err")}});
+document.getElementById("btn-met-parse")?.addEventListener("click",()=>{
+    try{const {doc,warns}=parseMetricas(document.getElementById("met-text").value);
+        if(warns.length&&/No leí ningún número/.test(warns[0]))throw new Error(warns[0]);
+        metOpenForm(doc,warns,true)}
+    catch(err){showToast(err.message,"err")}
+});
+document.getElementById("form-metricas")?.addEventListener("submit",async e=>{
+    e.preventDefault();
+    if(!db||!firebaseUser){showToast("Sin conexión","err");return}
+    const btn=document.getElementById("btn-met-save");
+    try{
+        const desde=document.getElementById("met-desde").value,hasta=document.getElementById("met-hasta").value;
+        if(!desde||!hasta){showToast("Completá desde y hasta.","err");return}
+        if(desde>hasta){showToast("«Desde» no puede ser posterior a «hasta».","err");return}
+        const prevId=document.getElementById("met-edit-id").value,id=`${desde}_${hasta}`;
+        const existe=allMetricas.find(x=>x.id===id),anterior=prevId?allMetricas.find(x=>x.id===prevId):null;
+        if(existe&&id!==prevId&&!confirm(`Ya hay un período ${metPer(existe)}. ¿Reemplazarlo con estos datos?`))return;
+        const base=anterior||existe;
+        const data={desde,hasta,fuente:(base&&base.fuente)||"Central",nota:document.getElementById("met-nota").value.trim(),decision:document.getElementById("met-decision").value.trim(),addedBy:localUser,createdAt:(base&&base.createdAt)||Date.now(),updatedAt:Date.now()};
+        for(const f of MET_FIELDS){const raw=document.getElementById(metFid(f.p)).value;const n=raw===""?null:Number(raw);if(n!=null&&(!isFinite(n)||n<0)){showToast(`Revisá «${f.l}»: tiene que ser un número positivo.`,"err");return}metSet(data,f.p,n)}
+        btn.disabled=true;
+        const batch=db.batch();batch.set(col("metricas").doc(id),data);
+        if(prevId&&prevId!==id)batch.delete(col("metricas").doc(prevId));
+        await batch.commit();
+        document.getElementById("modal-metricas").classList.remove("open");
+        showToast(`Período ${metPer(data)} guardado ✓`);
+    }catch(err){console.error(err);showToast("No se pudo guardar: "+err.message,"err")}
+    finally{btn.disabled=false}
+});
 
 // ── IMPORTAR SEMANA DE 02 (textos_semana_….md) ────────────────
 const DIA_IDX={lun:0,mar:1,"mié":2,mie:2,jue:3,vie:4,"sáb":5,sab:5,dom:6};
