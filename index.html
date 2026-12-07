@@ -426,6 +426,25 @@
         .met-period .n{font-size:var(--text-sm);color:var(--text-dim);margin-top:4px;white-space:pre-wrap}
         .met-period .n b{color:var(--text)}
         @media(max-width:600px){.met-funnel{flex-direction:column}.met-step{flex:none}.met-conv{flex-direction:row;gap:6px;min-width:0;padding:2px 0}.met-conv span{transform:rotate(90deg)}.met-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.met-card{padding:var(--space-3)}.met-card .v{font-size:var(--text-lg)}}
+        .met-sems{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-3);margin-bottom:var(--space-4)}
+        .met-sem{display:flex;gap:var(--space-3);align-items:flex-start;background:var(--bg-card);border:1px solid var(--border-light);border-left:5px solid #CBD5E1;border-radius:var(--radius-lg);padding:var(--space-3) var(--space-4)}
+        .met-sem .dot{width:14px;height:14px;border-radius:50%;background:#CBD5E1;flex-shrink:0;margin-top:3px}
+        .met-sem .l{font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-dim)}
+        .met-sem .t{font-weight:700;margin-top:2px}
+        .met-sem .n{font-size:var(--text-xs);color:var(--text-muted)}
+        .met-sem.verde{border-left-color:#2E7D5B}.met-sem.verde .dot{background:#2E7D5B}
+        .met-sem.ambar{border-left-color:#C68A1E}.met-sem.ambar .dot{background:#C68A1E}
+        .met-sem.rojo{border-left-color:#B3412F}.met-sem.rojo .dot{background:#B3412F}
+        .met-cpd{margin-top:var(--space-3);font-size:var(--text-sm);color:var(--text-dim)}
+        .met-cpd b{color:var(--text)}
+        .met-cpd span{font-size:var(--text-xs);color:var(--text-muted)}
+        .met-destac{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--space-3);margin:var(--space-4) 0}
+        .met-card .txt{font-size:var(--text-sm);white-space:pre-wrap;line-height:1.45}
+        .met-card .met-formula{color:var(--text-muted);font-style:italic}
+        .met-dec{margin-top:var(--space-2);background:#F5EEDF;border-left:4px solid var(--brand-primary);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);display:flex;justify-content:space-between;gap:var(--space-3);align-items:flex-start;font-size:var(--text-sm);white-space:pre-wrap}
+        .met-dec.ok{background:#E3F0E9;border-left-color:#2E7D5B}
+        .met-aplicada{display:flex;align-items:center;gap:6px;font-size:var(--text-xs);font-weight:700;white-space:nowrap;cursor:pointer;color:var(--text-dim)}
+        .met-aplicada input{width:16px;height:16px;accent-color:#2E7D5B;cursor:pointer}
         .met-form-sec{grid-column:1/-1;font-family:var(--font-display);font-size:var(--text-xs);font-weight:700;color:var(--brand-primary);text-transform:uppercase;letter-spacing:.08em;margin-top:var(--space-2);border-top:1px solid var(--border-light);padding-top:var(--space-3)}
         .mkt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--space-4)}
         .mkt-tipo-badge{font-size:var(--text-xs);font-weight:600;padding:2px 8px;border-radius:var(--radius-pill);background:var(--brand-primary-glow);color:var(--brand-primary)}
@@ -2201,6 +2220,7 @@
                     <p class="met-sub">Evolución del embudo por período, con los datos medidos que arma la Central</p>
                 </div>
                 <div style="display:flex;gap:var(--space-2);flex-wrap:wrap">
+                    <button class="btn-secondary" id="btn-met-csv"><i data-lucide="download" size="16"></i> Exportar CSV</button>
                     <button class="btn-secondary" id="btn-met-manual"><i data-lucide="plus" size="16"></i> Cargar a mano</button>
                     <button class="btn-primary" id="btn-met-import"><i data-lucide="upload" size="16"></i> Importar snapshot</button>
                 </div>
@@ -2754,6 +2774,7 @@ document.addEventListener("click",async e=>{
     }
     if(ac==="edit-mkt"){const m=allMarketing.find(x=>x.id===id);if(!m)return;document.getElementById("mkt-edit-id").value=m.id;document.getElementById("mkt-modal-title").textContent="Editar Pieza";document.getElementById("mkt-nombre").value=m.nombre||m.title||"";document.getElementById("mkt-tipo").value=m.tipo||m.type||"feed";let est=m.estado||"pendiente";if(!m.estado){if(m.published===true)est="publicada";else if(m.designed===true)est="disenada";}document.getElementById("mkt-estado").value=est;document.getElementById("mkt-fecha").value=m.fecha||m.date||"";document.getElementById("mkt-copy").value=m.copy||m.detail||"";document.getElementById("mkt-url").value=m.url||"";document.getElementById("mkt-hora").value=m.hora||"";document.getElementById("mkt-canal").value=m.canal||"";document.getElementById("modal-mkt").classList.add("open");}
     if(ac==="delete-mkt"&&confirm("¿Eliminar esta pieza?")){await deleteItem("marketing",id);showToast("Pieza eliminada")}
+    if(ac==="toggle-met-aplicada"){await metToggleAplicada(id,btn.checked);return}
     if(ac==="edit-met"){const m=allMetricas.find(x=>x.id===id);if(m)metOpenForm(m,[])}
     if(ac==="delete-met"&&confirm("¿Eliminar este período de métricas?")){try{await deleteItem("metricas",id);showToast("Período eliminado")}catch(err){showToast("No se pudo eliminar: "+err.message,"err")}}
     if(ac==="edit-acceso"){const a=allAccesos.find(x=>x.id===id);if(!a)return;document.getElementById("acceso-edit-id").value=a.id;document.getElementById("acceso-modal-title").textContent="Editar Enlace";document.getElementById("acc-titulo").value=a.title||a.titulo||"";document.getElementById("acc-tipo").value=a.type||a.tipo||"web";document.getElementById("acc-url").value=a.url||"";document.getElementById("acc-desc").value=a.desc||"";document.getElementById("modal-acceso").classList.add("open");}
@@ -3532,31 +3553,65 @@ document.getElementById("cs-prev")?.addEventListener("click",()=>{csWeek=addDays
 document.getElementById("cs-next")?.addEventListener("click",()=>{csWeek=addDaysDs(csWeek,7);renderMarketing()});
 document.getElementById("cs-hoy")?.addEventListener("click",()=>{csWeek=weekStartOf(getTodayStr());renderMarketing()});
 
-// ── MÉTRICAS · fase 1 (snapshots metricas_AAAA-MM-DD.md de la Central) ──
-// Sin APIs ni tokens: GitHub Pages es público. Los números son datos medidos; null = sin dato (no 0).
+// ── MÉTRICAS · fase 2 (snapshots metricas_AAAA-MM-DD.md de la Central) ──
+// Sin APIs ni tokens: GitHub Pages es público. Los números son datos medidos; null = sin dato (nunca 0).
+// p = ruta en Firestore · s/k = sección y clave en el snapshot (por defecto: 1er tramo de p / resto)
+// t:"txt" = campo de texto · inv = menor es mejor (la variación se lee al revés)
 const MET_FIELDS=[
     {p:"meta.alcance",g:"Meta",l:"Alcance"},
     {p:"meta.clics",g:"Meta",l:"Clics"},
     {p:"meta.ctr",g:"Meta",l:"CTR",u:"%"},
     {p:"meta.costo",g:"Meta",l:"Costo",u:"$"},
     {p:"meta.vistasLanding",g:"Meta",l:"Vistas de landing"},
-    {p:"searchConsole.ti.impresiones",g:"Search Console",l:"Sitio TI · impresiones"},
-    {p:"searchConsole.ti.clics",g:"Search Console",l:"Sitio TI · clics"},
-    {p:"searchConsole.sv.impresiones",g:"Search Console",l:"Sitio SV · impresiones"},
-    {p:"searchConsole.sv.clics",g:"Search Console",l:"Sitio SV · clics"},
-    {p:"redes.ig.seguidores",g:"Redes",l:"Instagram · seguidores"},
-    {p:"redes.ig.alcance",g:"Redes",l:"Instagram · alcance"},
-    {p:"redes.linkedin.seguidores",g:"Redes",l:"LinkedIn · seguidores"},
-    {p:"redes.linkedin.impresiones",g:"Redes",l:"LinkedIn · impresiones"},
+    {p:"searchConsole.ti.impresiones",g:"Web · Search Console",l:"Sitio TI · impresiones"},
+    {p:"searchConsole.ti.clics",g:"Web · Search Console",l:"Sitio TI · clics"},
+    {p:"searchConsole.ti.posicion",g:"Web · Search Console",l:"Sitio TI · posición media",inv:true},
+    {p:"searchConsole.sv.impresiones",g:"Web · Search Console",l:"Sitio SV · impresiones"},
+    {p:"searchConsole.sv.clics",g:"Web · Search Console",l:"Sitio SV · clics"},
+    {p:"searchConsole.sv.posicion",g:"Web · Search Console",l:"Sitio SV · posición media",inv:true},
+    {p:"web.busquedas",s:"searchConsole",k:"web.busquedas",g:"Web · Search Console",l:"Búsquedas principales (3)",t:"txt"},
+    {p:"redes.ig.seguidores",g:"Instagram",l:"Seguidores"},
+    {p:"redes.ig.seguidoresGanados",g:"Instagram",l:"Seguidores ganados"},
+    {p:"redes.ig.seguidoresPerdidos",g:"Instagram",l:"Seguidores perdidos",inv:true},
+    {p:"redes.ig.alcance",g:"Instagram",l:"Alcance"},
+    {p:"redes.ig.visualizaciones",g:"Instagram",l:"Visualizaciones"},
+    {p:"redes.ig.interacciones",g:"Instagram",l:"Interacciones"},
+    {p:"redes.ig.cuentasInteraccion",g:"Instagram",l:"Cuentas con interacción"},
+    {p:"redes.ig.piezas",g:"Instagram",l:"Piezas publicadas (feed + reels)"},
+    {p:"redes.ig.reelsAlcance",g:"Instagram",l:"Alcance de reels"},
+    {p:"redes.ig.guardados",g:"Instagram",l:"Guardados"},
+    {p:"redes.ig.compartidos",g:"Instagram",l:"Compartidos"},
+    {p:"redes.ig.comentarios",g:"Instagram",l:"Comentarios"},
+    {p:"redes.ig.mejorPieza",g:"Instagram",l:"Mejor pieza (título + alcance)",t:"txt"},
+    {p:"redes.linkedin.seguidores",g:"LinkedIn",l:"Seguidores"},
+    {p:"redes.linkedin.impresiones",g:"LinkedIn",l:"Impresiones"},
     {p:"embudo.diagnosticosIniciados",g:"Embudo",l:"Diagnósticos iniciados"},
     {p:"embudo.diagnosticosCompletados",g:"Embudo",l:"Diagnósticos completados"},
     {p:"embudo.sesiones",g:"Embudo",l:"Sesiones"},
     {p:"embudo.ventas",g:"Embudo",l:"Ventas"}
 ];
+MET_FIELDS.forEach(f=>{const i=f.p.indexOf(".");f.s=f.s||f.p.slice(0,i);f.k=f.k||f.p.slice(i+1)});
+const MET_NUM=MET_FIELDS.filter(f=>f.t!=="txt"),MET_TXT=MET_FIELDS.filter(f=>f.t==="txt");
+const metDiv=(a,b)=>(a!=null&&b!=null&&b>0)?a/b:null;
+// Indicadores calculados al mostrar (no se guardan)
+const MET_CALC=[
+    {id:"calc.igTasaInteraccion",l:"IG · tasa de interacción",u:"%",d:"interacciones / alcance",f:m=>{const r=metDiv(metGet(m,"redes.ig.interacciones"),metGet(m,"redes.ig.alcance"));return r==null?null:r*100}},
+    {id:"calc.igAlcancePorPieza",l:"IG · alcance por pieza",d:"alcance / piezas",f:m=>metDiv(metGet(m,"redes.ig.alcance"),metGet(m,"redes.ig.piezas"))},
+    {id:"calc.igCrecimientoNeto",l:"IG · crecimiento neto",d:"ganados − perdidos",f:m=>{const g=metGet(m,"redes.ig.seguidoresGanados"),p=metGet(m,"redes.ig.seguidoresPerdidos");return g!=null&&p!=null?g-p:null}},
+    {id:"calc.tiCtr",l:"Sitio TI · CTR orgánico",u:"%",d:"clics / impresiones",f:m=>{const r=metDiv(metGet(m,"searchConsole.ti.clics"),metGet(m,"searchConsole.ti.impresiones"));return r==null?null:r*100}},
+    {id:"calc.svCtr",l:"Sitio SV · CTR orgánico",u:"%",d:"clics / impresiones",f:m=>{const r=metDiv(metGet(m,"searchConsole.sv.clics"),metGet(m,"searchConsole.sv.impresiones"));return r==null?null:r*100}}
+];
+const MET_SEMAFOROS=[
+    {l:"Alcance IG",f:m=>metGet(m,"redes.ig.alcance"),u:""},
+    {l:"Interacción IG",f:MET_CALC[0].f,u:"%",nota:"tasa: interacciones / alcance"},
+    {l:"Diagnósticos completados",f:m=>metGet(m,"embudo.diagnosticosCompletados"),u:""}
+];
 const MET_FUNNEL=[["Alcance","meta.alcance"],["Vistas de landing","meta.vistasLanding"],["Diagnósticos completados","embudo.diagnosticosCompletados"],["Sesiones","embudo.sesiones"],["Ventas","embudo.ventas"]];
-const MET_SEC={"meta":"meta","search console":"searchConsole","searchconsole":"searchConsole","redes":"redes","embudo":"embudo"};
+const MET_SEC={"meta":"meta","search console":"searchConsole","searchconsole":"searchConsole","web":"searchConsole","redes":"redes","instagram":"redes","embudo":"embudo"};
 const metFid=p=>"met-f-"+p.replace(/\./g,"-");
-const metGet=(o,p)=>{const v=p.split(".").reduce((a,k)=>a==null?a:a[k],o);return typeof v==="number"&&isFinite(v)?v:null};
+const metRaw=(o,p)=>p.split(".").reduce((a,k)=>a==null?a:a[k],o);
+const metGet=(o,p)=>{const v=metRaw(o,p);return typeof v==="number"&&isFinite(v)?v:null};
+const metTxt=(o,p)=>{const v=metRaw(o,p);return typeof v==="string"&&v.trim()?v.trim():null};
 function metSet(o,p,v){const ks=p.split(".");let a=o;ks.slice(0,-1).forEach(k=>{if(!a[k]||typeof a[k]!=="object")a[k]={};a=a[k]});a[ks[ks.length-1]]=v}
 const metNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();
 // "1.033" → 1033 · "0,98" → 0.98 · "$ 45.000" → 45000 · vacío / "—" / "s/d" → null
@@ -3567,6 +3622,7 @@ function metNum(raw){
     else if(/^-?\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");
     const n=Number(t);return isFinite(n)?{v:n}:{v:null,err:true};
 }
+const metVacio=t=>!String(t||"").trim()||/^(-|—|–|s\/d|sin dato|n\/a)$/i.test(String(t).trim());
 function metFecha(raw){
     const t=String(raw||"").trim();let m=t.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return t;
     m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
@@ -3576,7 +3632,7 @@ function metFecha(raw){
 function parseMetricas(md){
     const src=String(md||"").replace(/\r/g,"");const warns=[];
     const doc={fuente:"Central",desde:"",hasta:"",nota:"",decision:""};
-    const known=new Map(MET_FIELDS.map(f=>[f.p.toLowerCase(),f]));
+    const known=new Map(MET_FIELDS.map(f=>[(f.s+"."+f.k).toLowerCase(),f]));
     let sec=null,texto=null,leidos=0;const buf={nota:[],decision:[]};
     src.split("\n").forEach((line,i)=>{
         const h=line.match(/^##\s+(.+?)\s*$/);
@@ -3592,7 +3648,8 @@ function parseMetricas(md){
             else if(k==="fuente"){if(val)doc.fuente=val}
             return}
         const f=known.get((sec+"."+key).toLowerCase());
-        if(!f){warns.push(`«${key}» no es una métrica de ${sec} (línea ${i+1}); la salteo.`);return}
+        if(!f){warns.push(`«${key}» no es una clave de ${sec} (línea ${i+1}); la salteo.`);return}
+        if(f.t==="txt"){const v=metVacio(val)?null:val;metSet(doc,f.p,v);if(v!=null)leidos++;return}
         const n=metNum(val);if(n.err)warns.push(`«${key}: ${val}» no es un número; queda sin dato.`);
         metSet(doc,f.p,n.v);if(n.v!=null)leidos++;
     });
@@ -3605,12 +3662,13 @@ function parseMetricas(md){
     }
     if(!doc.desde||!doc.hasta)warns.unshift("No encontré «desde:» y «hasta:». Completalos antes de guardar.");
     doc.nota=buf.nota.join("\n").trim();doc.decision=buf.decision.join("\n").trim();
-    if(!leidos)warns.unshift("No leí ningún número. ¿Es el archivo metricas_AAAA-MM-DD.md de la Central?");
-    MET_FIELDS.forEach(f=>{if(metGet(doc,f.p)==null)metSet(doc,f.p,null)});
+    if(!leidos)warns.unshift("No leí ningún dato. ¿Es el archivo metricas_AAAA-MM-DD.md de la Central?");
+    MET_FIELDS.forEach(f=>{if(metRaw(doc,f.p)===undefined)metSet(doc,f.p,null)});
     return {doc,warns};
 }
 const metFmt=new Intl.NumberFormat("es-AR",{maximumFractionDigits:2});
-function metVal(v,f){if(v==null)return '<span class="met-nodata">sin dato</span>';const n=metFmt.format(v);return f&&f.u==="$"?"$ "+n:f&&f.u==="%"?n+" %":n}
+const metR2=v=>v==null?null:Math.round(v*100)/100;
+function metVal(v,f){if(v==null)return '<span class="met-nodata">sin dato</span>';const n=metFmt.format(metR2(v));return f&&f.u==="$"?"$ "+n:f&&f.u==="%"?n+" %":n}
 const metPer=m=>{const d=x=>{const p=String(x||"").split("-");return p.length===3?`${p[2]}/${p[1]}`:x};return `${d(m.desde)}–${d(m.hasta)}/${String(m.hasta||"").slice(0,4)}`};
 function metSpark(vals){
     const pts=vals.map((v,i)=>v==null?null:[i,v]).filter(Boolean);
@@ -3623,12 +3681,38 @@ function metSpark(vals){
     const dots=pts.map(p=>{const [x,y]=xy(p);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="var(--brand-primary)"/>`}).join("");
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Evolución por período"><path d="${d}" fill="none" stroke="var(--brand-primary)" stroke-width="2" vector-effect="non-scaling-stroke"/>${dots}</svg>`;
 }
+// texto de variación contra el período anterior (inv: menor es mejor)
+function metVar(v,pv,hayPrev,f){
+    if(!hayPrev)return "Primer período cargado";
+    if(v==null||pv==null)return "Sin comparación (falta un dato)";
+    v=metR2(v);pv=metR2(pv);const df=metR2(v-pv);
+    if(df===0)return "Igual que el período anterior";
+    const pp=f&&f.u==="%";
+    const pct=(!pp&&pv!==0)?` (${df>0?"+":"−"}${metFmt.format(Math.abs(Math.round(df/pv*1000)/10))} %)`:"";
+    const lectura=f&&f.inv?(df<0?" · mejora":" · empeora"):"";
+    return `${df>0?"▲ +":"▼ −"}${metFmt.format(Math.abs(df))}${pp?" pp":""}${pct} vs el período anterior${lectura}`;
+}
+function metCardHTML(l,v,f,dtxt,serie,extra){
+    return `<div class="met-card"><span class="l">${esc(l)}</span><span class="v">${metVal(v,f)}</span><span class="d">${esc(dtxt)}</span>${extra?`<span class="d met-formula">${esc(extra)}</span>`:""}${metSpark(serie)}</div>`;
+}
 function renderMetricas(){
     const el=document.getElementById("met-content");if(!el)return;
     const per=allMetricas.slice().sort((a,b)=>String(a.hasta||"").localeCompare(String(b.hasta||"")));
     if(!per.length){el.innerHTML='<div class="empty-state"><i data-lucide="trending-up" size="32"></i>Sin períodos cargados. Usá «Importar snapshot» con el archivo metricas_AAAA-MM-DD.md de la Central.</div>';lucide.createIcons();return}
     const last=per[per.length-1],prev=per.length>1?per[per.length-2]:null;
-    // 1 · embudo del último período
+    // 0 · semáforos (último vs anterior)
+    let sem="";
+    if(prev){
+        sem=`<div class="met-sems">`+MET_SEMAFOROS.map(s=>{
+            const v=metR2(s.f(last)),pv=metR2(s.f(prev));
+            let c="gris",t="Sin dato para comparar";
+            if(v!=null&&pv!=null){const df=metR2(v-pv);c=df>0?"verde":df<0?"rojo":"ambar";
+                t=df>0?"Sube":df<0?"Baja":"Igual";
+                t+=` · ${metFmt.format(pv)}${s.u==="%"?" %":""} → ${metFmt.format(v)}${s.u==="%"?" %":""}`}
+            return `<div class="met-sem ${c}"><span class="dot" aria-hidden="true"></span><div><div class="l">${esc(s.l)}</div><div class="t">${esc(t)}</div>${s.nota?`<div class="n">${esc(s.nota)}</div>`:""}</div></div>`;
+        }).join("")+`</div>`;
+    }
+    // 1 · embudo del último período (+ costo por diagnóstico)
     let fun="";
     MET_FUNNEL.forEach(([l,p],i)=>{
         const v=metGet(last,p);
@@ -3637,34 +3721,62 @@ function renderMetricas(){
             fun+=`<div class="met-conv"><b>${c}</b><span>→</span></div>`}
         fun+=`<div class="met-step"><span class="l">${esc(l)}</span><span class="v">${v==null?'<span class="met-nodata">sin dato</span>':metFmt.format(v)}</span></div>`;
     });
-    // 2 · tarjetas por métrica con variación y línea
-    let cards="",grp="";
-    MET_FIELDS.forEach(f=>{
+    const costo=metGet(last,"meta.costo"),diag=metGet(last,"embudo.diagnosticosCompletados");
+    const cpd=(costo!=null&&diag!=null&&diag>0)?`<div class="met-cpd">Costo por diagnóstico: <b>$ ${metFmt.format(Math.round(costo/diag))}</b> <span>(costo ${"$ "+metFmt.format(costo)} / ${metFmt.format(diag)} diagnósticos)</span></div>`:"";
+    // 2 · mejor pieza y búsquedas del último período
+    const mp=metTxt(last,"redes.ig.mejorPieza"),bq=metTxt(last,"web.busquedas");
+    const destac=(mp||bq)?`<div class="met-destac"><div class="met-card"><span class="l">IG · mejor pieza</span><div class="txt">${mp?esc(mp):'<span class="met-nodata">sin dato</span>'}</div></div><div class="met-card"><span class="l">Web · búsquedas principales</span><div class="txt">${bq?esc(bq):'<span class="met-nodata">sin dato</span>'}</div></div></div>`:"";
+    // 3 · indicadores calculados
+    let cards=`<div class="met-group-title">Indicadores calculados</div><div class="met-grid">`+
+        MET_CALC.map(c=>metCardHTML(c.l,c.f(last),c,metVar(c.f(last),prev?c.f(prev):null,!!prev,c),per.map(m=>c.f(m)),c.d)).join("")+`</div>`;
+    // 4 · tarjetas por métrica medida
+    let grp="";
+    MET_NUM.forEach(f=>{
         if(f.g!==grp){if(grp)cards+="</div>";grp=f.g;cards+=`<div class="met-group-title">${esc(grp)}</div><div class="met-grid">`}
         const v=metGet(last,f.p),pv=prev?metGet(prev,f.p):null;
-        let d;
-        if(!prev)d="Primer período cargado";
-        else if(v==null||pv==null)d="Sin comparación (falta un dato)";
-        else{const df=v-pv;const pct=pv!==0?` (${df>0?"+":""}${metFmt.format(Math.round(df/pv*1000)/10)} %)`:"";
-            d=(df===0?"Igual que":(df>0?"▲ +":"▼ −")+metFmt.format(Math.abs(df))+pct+" vs")+" el período anterior"}
-        cards+=`<div class="met-card"><span class="l">${esc(f.l)}</span><span class="v">${metVal(v,f)}</span><span class="d">${esc(d)}</span>${metSpark(per.map(m=>metGet(m,f.p)))}</div>`;
+        cards+=metCardHTML(f.l,v,f,metVar(v,pv,!!prev,f),per.map(m=>metGet(m,f.p)),f.inv?"menor es mejor":"");
     });
     cards+="</div>";
-    // 3 · períodos con nota y decisión (más reciente primero)
-    const lista=per.slice().reverse().map(m=>`<div class="met-period"><div><div class="t">${esc(metPer(m))} · ${esc(m.fuente||"Central")}</div>${m.nota?`<div class="n"><b>Nota:</b> ${esc(m.nota)}</div>`:""}${m.decision?`<div class="n"><b>Decisión:</b> ${esc(m.decision)}</div>`:""}${!m.nota&&!m.decision?'<div class="n">Sin nota ni decisión.</div>':""}</div><div style="display:flex;gap:4px;flex-shrink:0"><button class="btn-icon" data-action="edit-met" data-id="${esc(m.id)}" style="color:var(--brand-primary)" title="Editar"><i data-lucide="pencil" size="14"></i></button><button class="btn-icon" data-action="delete-met" data-id="${esc(m.id)}" style="color:var(--text-muted)" title="Eliminar"><i data-lucide="trash-2" size="14"></i></button></div></div>`).join("");
-    el.innerHTML=`<div class="card"><div class="card-title">Embudo · ${esc(metPer(last))}</div><div class="met-funnel">${fun}</div></div>
-        <div>${cards}</div>
+    // 5 · períodos: decisión visible + check «Aplicada»
+    const lista=per.slice().reverse().map(m=>{
+        const mpi=metTxt(m,"redes.ig.mejorPieza"),bqi=metTxt(m,"web.busquedas");
+        const dec=m.decision?`<div class="met-dec ${m.decisionAplicada?"ok":""}"><div><b>Decisión:</b> ${esc(m.decision)}</div><label class="met-aplicada"><input type="checkbox" data-action="toggle-met-aplicada" data-id="${esc(m.id)}" ${m.decisionAplicada?"checked":""}> Aplicada</label></div>`:'<div class="n">Sin decisión registrada.</div>';
+        return `<div class="met-period"><div style="flex:1;min-width:0"><div class="t">${esc(metPer(m))} · ${esc(m.fuente||"Central")}</div>${dec}${m.nota?`<div class="n"><b>Nota:</b> ${esc(m.nota)}</div>`:""}${mpi?`<div class="n"><b>Mejor pieza:</b> ${esc(mpi)}</div>`:""}${bqi?`<div class="n"><b>Búsquedas:</b> ${esc(bqi)}</div>`:""}</div><div style="display:flex;gap:4px;flex-shrink:0"><button class="btn-icon" data-action="edit-met" data-id="${esc(m.id)}" style="color:var(--brand-primary)" title="Editar"><i data-lucide="pencil" size="14"></i></button><button class="btn-icon" data-action="delete-met" data-id="${esc(m.id)}" style="color:var(--text-muted)" title="Eliminar"><i data-lucide="trash-2" size="14"></i></button></div></div>`;
+    }).join("");
+    el.innerHTML=`${sem}<div class="card"><div class="card-title">Embudo · ${esc(metPer(last))}</div><div class="met-funnel">${fun}</div>${cpd}</div>
+        ${destac}<div>${cards}</div>
         <div><div class="met-group-title">Períodos</div>${lista}</div>`;
     lucide.createIcons();
+}
+async function metToggleAplicada(id,checked){
+    try{await col("metricas").doc(id).update({decisionAplicada:!!checked,decisionAplicadaEn:checked?Date.now():null});
+        showToast(checked?"Decisión marcada como aplicada ✓":"Decisión marcada como pendiente")}
+    catch(err){console.error(err);showToast("No se pudo guardar: "+err.message,"err");renderMetricas()}
+}
+function metExportCSV(){
+    try{
+        const per=allMetricas.slice().sort((a,b)=>String(a.hasta||"").localeCompare(String(b.hasta||"")));
+        if(!per.length){showToast("No hay períodos para exportar","err");return}
+        const q=v=>{const s=v==null?"":String(v);return /[;"\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
+        const num=v=>v==null?"":String(metR2(v)).replace(".",",");
+        const head=["desde","hasta","fuente",...MET_FIELDS.map(f=>f.p),...MET_CALC.map(c=>c.id),"nota","decision","decisionAplicada"];
+        const rows=per.map(m=>[m.desde,m.hasta,m.fuente||"Central",...MET_FIELDS.map(f=>f.t==="txt"?(metTxt(m,f.p)||""):num(metGet(m,f.p))),...MET_CALC.map(c=>num(c.f(m))),m.nota||"",m.decision||"",m.decisionAplicada?"si":"no"]);
+        const csv="﻿"+[head,...rows].map(r=>r.map(q).join(";")).join("\r\n");
+        const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+        a.download=`metricas_${per[per.length-1].hasta}.csv`;document.body.appendChild(a);a.click();
+        setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+        showToast("CSV exportado ✓");
+    }catch(err){console.error(err);showToast("No se pudo exportar: "+err.message,"err")}
 }
 function metBuildFields(){
     const box=document.getElementById("met-fields");if(box.childElementCount)return;
     let grp="";
     MET_FIELDS.forEach(f=>{
         if(f.g!==grp){grp=f.g;const h=document.createElement("div");h.className="met-form-sec";h.textContent=grp;box.appendChild(h)}
-        const g=document.createElement("div");g.className="form-group";
-        const lb=document.createElement("label");lb.htmlFor=metFid(f.p);lb.textContent=f.l+(f.u==="%"?" (%)":f.u==="$"?" ($)":"");
-        const inp=document.createElement("input");inp.type="number";inp.step="any";inp.min="0";inp.id=metFid(f.p);inp.className="form-control";inp.placeholder="sin dato";
+        const g=document.createElement("div");g.className="form-group";if(f.t==="txt")g.style.gridColumn="1/-1";
+        const lb=document.createElement("label");lb.htmlFor=metFid(f.p);lb.textContent=f.l+(f.u==="%"?" (%)":f.u==="$"?" ($)":"")+(f.inv?" · menor es mejor":"");
+        const inp=document.createElement("input");inp.id=metFid(f.p);inp.className="form-control";inp.placeholder="sin dato";
+        if(f.t==="txt"){inp.type="text";inp.maxLength=300}else{inp.type="number";inp.step="any";inp.min="0"}
         g.appendChild(lb);g.appendChild(inp);box.appendChild(g);
     });
 }
@@ -3677,7 +3789,7 @@ function metOpenForm(doc,warns,imported){
     document.getElementById("met-hasta").value=m.hasta||"";
     document.getElementById("met-nota").value=m.nota||"";
     document.getElementById("met-decision").value=m.decision||"";
-    MET_FIELDS.forEach(f=>{const v=metGet(m,f.p);document.getElementById(metFid(f.p)).value=v==null?"":v});
+    MET_FIELDS.forEach(f=>{const v=f.t==="txt"?metTxt(m,f.p):metGet(m,f.p);document.getElementById(metFid(f.p)).value=v==null?"":v});
     const w=(warns||[]).slice();
     if(!m.id&&m.desde&&m.hasta&&allMetricas.some(x=>x.id===`${m.desde}_${m.hasta}`))w.push("Ya hay un período cargado con esas fechas: al guardar se reemplaza.");
     document.getElementById("met-warns").innerHTML=w.map(x=>`<div class="imp-warn">${esc(x)}</div>`).join("");
@@ -3696,12 +3808,13 @@ function metOpenImport(){
 }
 document.getElementById("btn-met-import")?.addEventListener("click",metOpenImport);
 document.getElementById("btn-met-manual")?.addEventListener("click",()=>metOpenForm({},[]));
+document.getElementById("btn-met-csv")?.addEventListener("click",metExportCSV);
 document.getElementById("btn-close-met")?.addEventListener("click",()=>document.getElementById("modal-metricas").classList.remove("open"));
 document.getElementById("btn-met-back")?.addEventListener("click",()=>{document.getElementById("met-step1").style.display="";document.getElementById("form-metricas").style.display="none";document.getElementById("met-modal-title").textContent="Importar snapshot"});
 document.getElementById("met-file")?.addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;try{document.getElementById("met-text").value=await f.text()}catch(err){showToast("No se pudo leer el archivo","err")}});
 document.getElementById("btn-met-parse")?.addEventListener("click",()=>{
     try{const {doc,warns}=parseMetricas(document.getElementById("met-text").value);
-        if(warns.length&&/No leí ningún número/.test(warns[0]))throw new Error(warns[0]);
+        if(warns.length&&/No leí ningún dato/.test(warns[0]))throw new Error(warns[0]);
         metOpenForm(doc,warns,true)}
     catch(err){showToast(err.message,"err")}
 });
@@ -3717,8 +3830,14 @@ document.getElementById("form-metricas")?.addEventListener("submit",async e=>{
         const existe=allMetricas.find(x=>x.id===id),anterior=prevId?allMetricas.find(x=>x.id===prevId):null;
         if(existe&&id!==prevId&&!confirm(`Ya hay un período ${metPer(existe)}. ¿Reemplazarlo con estos datos?`))return;
         const base=anterior||existe;
-        const data={desde,hasta,fuente:(base&&base.fuente)||"Central",nota:document.getElementById("met-nota").value.trim(),decision:document.getElementById("met-decision").value.trim(),addedBy:localUser,createdAt:(base&&base.createdAt)||Date.now(),updatedAt:Date.now()};
-        for(const f of MET_FIELDS){const raw=document.getElementById(metFid(f.p)).value;const n=raw===""?null:Number(raw);if(n!=null&&(!isFinite(n)||n<0)){showToast(`Revisá «${f.l}»: tiene que ser un número positivo.`,"err");return}metSet(data,f.p,n)}
+        const decision=document.getElementById("met-decision").value.trim();
+        // el check «Aplicada» se conserva mientras la decisión no cambie
+        const aplicada=!!(base&&base.decisionAplicada&&decision&&decision===(base.decision||"").trim());
+        const data={desde,hasta,fuente:(base&&base.fuente)||"Central",nota:document.getElementById("met-nota").value.trim(),decision,decisionAplicada:aplicada,decisionAplicadaEn:aplicada?(base.decisionAplicadaEn||null):null,addedBy:localUser,createdAt:(base&&base.createdAt)||Date.now(),updatedAt:Date.now()};
+        for(const f of MET_FIELDS){
+            const raw=document.getElementById(metFid(f.p)).value;
+            if(f.t==="txt"){metSet(data,f.p,raw.trim()?raw.trim():null);continue}
+            const n=raw===""?null:Number(raw);if(n!=null&&(!isFinite(n)||n<0)){showToast(`Revisá «${f.l}»: tiene que ser un número positivo.`,"err");return}metSet(data,f.p,n)}
         btn.disabled=true;
         const batch=db.batch();batch.set(col("metricas").doc(id),data);
         if(prevId&&prevId!==id)batch.delete(col("metricas").doc(prevId));
